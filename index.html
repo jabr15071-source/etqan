@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إتقان — تحفيظ القرآن الكريم والعلوم الشرعية</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --g1: #0d3320; --g2: #1a5c3a; --g3: #2d8653;
+  --gold: #c9a84c; --gold2: #e8c86e; --gold3: #f5e6b8;
+  --cream: #fdf8ee; --white: #fff;
+  --text: #1a1a2e; --muted: #6b7280;
+  --danger: #dc2626; --warn: #d97706;
+  --radius: 14px; --shadow: 0 4px 24px rgba(13,51,32,.13);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+
+/* ── LOADING ── */
+#loading{position:fixed;inset:0;background:var(--g1);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:1rem}
+#loading h1{font-family:'Amiri',serif;color:var(--gold2);font-size:2rem}
+#loading p{color:rgba(255,255,255,.6);font-size:.9rem}
+.spinner{width:44px;height:44px;border:3px solid rgba(201,168,76,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── AUTH PAGE ── */
+#authPage{display:none;min-height:100vh;background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 60%,#1e7a45 100%);align-items:center;justify-content:center;padding:1rem}
+.auth-card{background:white;border-radius:20px;padding:2.5rem;width:min(420px,96vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.auth-logo{text-align:center;margin-bottom:2rem}
+.auth-logo .emblem{width:72px;height:72px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:20px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 4px 16px rgba(201,168,76,.4)}
+.auth-logo h1{font-family:'Amiri',serif;font-size:1.6rem;color:var(--g1);line-height:1.3}
+.auth-logo p{font-size:.82rem;color:var(--muted);margin-top:4px}
+.auth-tabs{display:flex;gap:0;background:var(--cream);border-radius:10px;padding:4px;margin-bottom:1.5rem}
+.auth-tab{flex:1;padding:9px;text-align:center;border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:600;color:var(--muted);transition:.2s}
+.auth-tab.active{background:var(--g2);color:white}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.83rem;font-weight:700;color:var(--g1);margin-bottom:5px}
+.field input,.field select{width:100%;padding:11px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-family:'Cairo',sans-serif;font-size:.9rem;direction:rtl;outline:none;transition:.2s;background:#fafafa}
+.field input:focus,.field select:focus{border-color:var(--g2);background:white;box-shadow:0 0 0 3px rgba(26,92,58,.08)}
+.btn-primary{width:100%;padding:12px;background:linear-gradient(135deg,var(--g2),var(--g3));color:white;border:none;border-radius:10px;font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s;margin-top:.5rem}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(26,92,58,.3)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.auth-error{background:#fef2f2;color:var(--danger);border-radius:8px;padding:10px 14px;font-size:.84rem;margin-bottom:1rem;display:none;border:1px solid #fecaca}
+
+/* ── MAIN APP ── */
+#app{display:none;flex-direction:column;min-height:100vh}
+
+/* NAV */
+nav{background:linear-gradient(135deg,var(--g1),var(--g2));padding:0 1.5rem;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.2)}
+.nav-inner{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-brand .ico{width:38px;height:38px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.nav-brand h1{font-family:'Amiri',serif;font-size:1.05rem;color:white;line-height:1.2}
+.nav-brand span{font-size:.72rem;color:var(--gold2);display:block}
+.nav-links{display:flex;gap:2px;list-style:none}
+.nav-links button{background:none;border:none;color:rgba(255,255,255,.8);padding:7px 13px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:.15s}
+.nav-links button:hover,.nav-links button.active{background:rgba(255,255,255,.15);color:var(--gold2)}
+.nav-user{display:flex;align-items:center;gap:8px}
+.role-badge{background:rgba(201,168,76,.25);color:var(--gold2);padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700}
+.btn-logout{background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.7);padding:6px 12px;border-radius:8px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:.82rem;transition:.15s}
+.btn-logout:hover{background:rgba(220,38,38,.3);color:white}
+
+/* SECTIONS */
+.section{display:none;flex:1;padding:2rem 1.5rem;max-width:1200px;margin:auto;width:100%}
+.section.active{display:block}
+.page-title{font-family:'Amiri',serif;font-size:1.8rem;color:var(--g1);margin-bottom:.3rem}
+.page-sub{color:var(--muted);font-size:.85rem;margin-bottom:1.8rem}
+
+/* CARDS */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem}
+.card{background:white;border-radius:var(--radius);padding:1.6rem;box-shadow:var(--shadow);border:1px solid rgba(26,92,58,.07)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.card-head h3{font-size:1rem;color:var(--g1);font-weight:700}
+
+/* STAT CARDS */
+.stat-card{background:linear-gradient(135deg,var(--g1),var(--g2));color:white;border-radius:var(--radius);padding:1.4rem;display:flex;align-items:center;gap:1rem;box-shadow:var(--shadow)}
+.stat-icon{width:52px;height:52px;background:rgba(255,255,255,.12);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.stat-num{font-size:2rem;font-weight:900;color:var(--gold2);line-height:1}
+.stat-label{font-size:.8rem;opacity:.75;margin-top:3px}
+
+/* TABLE */
+.table-wrap{background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+thead{background:linear-gradient(135deg,var(--g1),var(--g2))}
+th{padding:12px 14px;text-align:right;font-size:.85rem;color:white;font-weight:600;white-space:nowrap}
+td{padding:11px 14px;font-size:.85rem;border-bottom:1px solid rgba(26,92,58,.06);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(26,92,58,.02)}
+.empty-row td{text-align:center;color:var(--muted);padding:2rem;font-style:italic}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.77rem;font-weight:700}
+.badge.green{background:#dcfce7;color:#166534}
+.badge.gold{background:#fef9c3;color:#854d0e}
+.badge.blue{background:#dbeafe;color:#1e40af}
+.badge.red{background:#fee2e2;color:#991b1b}
+.badge.gray{background:#f3f4f6;color:#4b5563}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:9px;border:none;font-family:'Cairo',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:.18s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn.green{background:linear-gradient(135deg,var(--g2),var(--g3));color:white}
+.btn.green:hover{box-shadow:0 4px 12px rgba(26,92,58,.3)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--g1)}
+.btn.red{background:linear-gradient(135deg,#dc2626,#ef4444);color:white}
+.btn.ghost{background:transparent;border:1.5px solid var(--g2);color:var(--g2)}
+.btn.sm{padding:5px 11px;font-size:.78rem}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* FORMS */
+.form-row{display:grid;gap:.9rem;margin-bottom:.9rem}
+.form-row.cols-2{grid-template-columns:1fr 1fr}
+.form-row.cols-3{grid-template-columns:1fr 1fr 1fr}
+.field-sm label{font-size:.82rem;font-weight:700;color:var(--g1);display:block;margin-bottom:4px}
+.field-sm input,.field-sm select,.field-sm textarea{width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:9px;font-family:'Cairo',sans-serif;font-size:.88rem;direction:rtl;outline:none;transition:.2s;background:#fafafa}
+.field-sm input:focus,.field-sm select:focus,.field-sm textarea:focus{border-color:var(--g2);background:white;box-shadow:0 0 0 3px rgba(26,92,58,.07)}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(3px)}
+.overlay.open{display:flex}
+.modal{background:white;border-radius:18px;padding:2rem;width:min(520px,96vw);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.93) translateY(12px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal h2{font-family:'Amiri',serif;font-size:1.4rem;color:var(--g1);margin-bottom:1.4rem;display:flex;align-items:center;gap:8px}
+.modal-actions{display:flex;gap:.7rem;justify-content:flex-end;margin-top:1.4rem;flex-wrap:wrap}
+
+/* ALARM ITEMS */
+.alarm-item{background:var(--cream);border-radius:12px;padding:13px 16px;display:flex;align-items:center;gap:12px;border:1px solid rgba(26,92,58,.1);margin-bottom:10px;transition:.18s}
+.alarm-item:hover{box-shadow:var(--shadow)}
+.alarm-body{flex:1}
+.alarm-body h4{font-size:.9rem;color:var(--g1);margin-bottom:2px}
+.alarm-body span{font-size:.78rem;color:var(--muted)}
+.alarm-time-display{font-size:1.15rem;font-weight:900;color:var(--g2);font-variant-numeric:tabular-nums}
+.toggle{width:44px;height:25px;background:#d1d5db;border-radius:13px;border:none;cursor:pointer;position:relative;transition:.3s;flex-shrink:0}
+.toggle.on{background:var(--g2)}
+.toggle::after{content:'';position:absolute;width:19px;height:19px;background:white;border-radius:50%;top:3px;right:3px;transition:.3s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle.on::after{transform:translateX(-19px)}
+
+/* TOAST */
+#toasts{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:9000;display:flex;flex-direction:column;gap:8px;min-width:300px;max-width:460px;pointer-events:none}
+.toast{background:var(--g1);color:white;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;animation:slideIn .35s ease;border-right:4px solid var(--gold);pointer-events:all}
+.toast.error{background:#7f1d1d;border-right-color:#f87171}
+.toast.success{background:#14532d;border-right-color:#4ade80}
+@keyframes slideIn{from{transform:translateY(-14px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes slideOut{to{transform:translateY(-14px);opacity:0}}
+
+/* ALARM BELL ACTIVE */
+.alarm-ringing{position:fixed;bottom:1.5rem;left:1.5rem;background:linear-gradient(135deg,var(--danger),#f87171);color:white;border-radius:16px;padding:14px 20px;box-shadow:0 8px 32px rgba(220,38,38,.5);z-index:8000;display:none;align-items:center;gap:12px;cursor:pointer;animation:pulse-red 1s infinite}
+@keyframes pulse-red{0%,100%{box-shadow:0 8px 32px rgba(220,38,38,.5)}50%{box-shadow:0 8px 48px rgba(220,38,38,.8)}}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .nav-links{display:none}
+  .form-row.cols-2,.form-row.cols-3{grid-template-columns:1fr}
+  .section{padding:1.2rem 1rem}
+}
+
+/* CLOCK */
+.clock-bar{background:linear-gradient(135deg,var(--g1),var(--g2));border-radius:var(--radius);padding:1.2rem 1.8rem;color:white;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.clock-time{font-size:2.4rem;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.clock-date{font-family:'Amiri',serif;font-size:1rem;opacity:.8;margin-top:2px}
+.next-class{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 16px;text-align:right}
+.next-class .label{font-size:.75rem;opacity:.7;display:block;margin-bottom:2px}
+.next-class .val{font-size:.95rem;color:var(--gold2);font-weight:700}
+
+/* PROFILE INITIALS */
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--g2),var(--g3));color:white;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0}
+.avatar.lg{width:48px;height:48px;border-radius:13px;font-size:1rem}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="spinner"></div>
+  <h1>إتقان</h1>
+  <p>جارٍ التحميل...</p>
+</div>
+
+<!-- AUTH PAGE -->
+<div id="authPage" style="display:none;min-height:100vh;background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 60%,#1e7a45 100%);display:none;align-items:center;justify-content:center;padding:1rem">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="emblem">📖</div>
+      <h1>إتقان</h1>
+      <p>لتحفيظ القرآن الكريم والعلوم الشرعية</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">تسجيل الدخول</div>
+      <div class="auth-tab" onclick="switchTab('register')" id="registerTab">حساب جديد</div>
+    </div>
+
+    <div id="authError" class="auth-error"></div>
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="field">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" placeholder="example@email.com" dir="ltr">
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPass" placeholder="••••••••" dir="ltr">
+      </div>
+      <button class="btn-primary" onclick="doLogin()" id="loginBtn">دخول</button>
+    </div>
+
+    <!-- REGISTER (admin only creates accounts) -->
+    <div id="registerForm" style="display:none">
+      <div class="field">
+        <label>الاسم الكامل</label>
+        <input type="text" id="regName" placeholder="الاسم الرباعي">
+      </div>
+      <div class="field">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="regEmail" placeholder="example@email.com" dir="ltr">
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" id="regPass" placeholder="٨ أحرف على الأقل" dir="ltr">
+      </div>
+      <div class="field">
+        <label>الدور</label>
+        <select id="regRole">
+          <option value="admin">مدير</option>
+          <option value="sheikh">شيخ / معلم</option>
+          <option value="parent">ولي أمر</option>
+        </select>
+      </div>
+      <div class="field" id="regCodeField">
+        <label>رمز التسجيل (من المدير)</label>
+        <input type="text" id="regCode" placeholder="أدخل الرمز" dir="ltr">
+      </div>
+      <button class="btn-primary" onclick="doRegister()" id="regBtn">إنشاء الحساب</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <div class="ico">📖</div>
+        <div>
+          <h1>إتقان</h1>
+          <span>لتحفيظ القرآن الكريم والعلوم الشرعية</span>
+        </div>
+      </div>
+      <ul class="nav-links" id="navLinks"></ul>
+      <div class="nav-user">
+        <span class="role-badge" id="roleBadge"></span>
+        <button class="btn-logout" onclick="doLogout()">خروج</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <div class="section active" id="sec-home">
+    <div class="clock-bar">
+      <div>
+        <div class="clock-time" id="clockTime">00:00:00</div>
+        <div class="clock-date" id="clockDate"></div>
+      </div>
+      <div class="next-class" id="nextClassBox">
+        <span class="label">الحصة القادمة</span>
+        <div class="val" id="nextClassName">—</div>
+      </div>
+    </div>
+    <div class="grid-3" id="statsGrid" style="margin-bottom:1.5rem"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h3>📢 آخر الإشعارات</h3></div>
+        <div id="latestNotifs"><p style="color:var(--muted);font-size:.85rem">لا توجد إشعارات</p></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>⏰ منبهات اليوم</h3></div>
+        <div id="todayAlarms"><p style="color:var(--muted);font-size:.85rem">لا توجد منبهات</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SESSIONS (جدول الحصص) -->
+  <div class="section" id="sec-sessions">
+    <div class="page-title">📅 الحصص والجداول</div>
+    <div class="page-sub">أضف وعدّل جدول الحلقات</div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+      <button class="btn green" onclick="openModal('addSession')" id="btnAddSession">＋ إضافة حصة</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>اسم الحصة</th><th>الأيام</th><th>الوقت</th>
+          <th>الشيخ</th><th>القاعة</th><th>الحالة</th><th>إجراءات</th>
+        </tr></thead>
+        <tbody id="sessionsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STUDENTS -->
+  <div class="section" id="sec-students">
+    <div class="page-title">🎓 الطلاب</div>
+    <div class="page-sub">إدارة بيانات الطلاب ومتابعة تقدمهم</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.7rem">
+      <input type="text" id="studentSearch" placeholder="🔍  ابحث عن طالب..." style="padding:9px 14px;border:1.5px solid #e5e7eb;border-radius:9px;font-family:'Cairo',sans-serif;font-size:.88rem;width:260px;direction:rtl;outline:none" oninput="filterStudents()">
+      <button class="btn green" onclick="openModal('addStudent')" id="btnAddStudent">＋ إضافة طالب</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>الطالب</th><th>الحلقة</th><th>الجزء الحالي</th>
+          <th>ولي الأمر</th><th>الهاتف</th><th>الحالة</th><th>إجراءات</th>
+        </tr></thead>
+        <tbody id="studentsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ALARMS -->
+  <div class="section" id="sec-alarms">
+    <div class="page-title">⏰ المنبهات</div>
+    <div class="page-sub">منبهات حقيقية تُرن عند وقت الحصة</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h3>➕ منبّه جديد</h3></div>
+        <div class="form-row">
+          <div class="field-sm"><label>اسم المنبّه</label><input type="text" id="alarmName" placeholder="مثال: حصة الفجر"></div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="field-sm"><label>الوقت</label><input type="time" id="alarmTime"></div>
+          <div class="field-sm"><label>يتكرر</label>
+            <select id="alarmRepeat">
+              <option value="daily">يومياً</option>
+              <option value="study">أيام الدراسة (س—أ)</option>
+              <option value="weekly">أسبوعياً</option>
+              <option value="once">مرة واحدة</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="field-sm"><label>نوع</label>
+            <select id="alarmType">
+              <option>📖 حصة حفظ</option><option>🔄 مراجعة</option>
+              <option>📝 اختبار</option><option>🏫 حضور</option><option>🔔 تذكير عام</option>
+            </select>
+          </div>
+          <div class="field-sm"><label>نبّه قبل بـ</label>
+            <select id="alarmBefore">
+              <option value="0">عند الوقت</option><option value="5">٥ دقائق</option>
+              <option value="10">١٠ دقائق</option><option value="15">١٥ دقيقة</option>
+              <option value="30">٣٠ دقيقة</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn green" style="width:100%;justify-content:center;padding:11px" onclick="saveAlarm()">🔔 حفظ المنبّه</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📋 منبهاتي</h3></div>
+        <div id="alarmsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="section" id="sec-messages">
+    <div class="page-title">💬 التواصل</div>
+    <div class="page-sub">رسائل بين المدير والمشايخ وأولياء الأمور</div>
+    <div class="grid-2">
+      <div class="card" style="max-height:600px;overflow-y:auto">
+        <div class="card-head">
+          <h3>📬 الرسائل</h3>
+          <button class="btn green sm" onclick="openModal('newMsg')">رسالة جديدة</button>
+        </div>
+        <div id="msgList"></div>
+      </div>
+      <div class="card" id="msgDetail" style="display:none">
+        <div class="card-head"><h3 id="msgDetailTitle">الرسالة</h3><button class="btn ghost sm" onclick="document.getElementById('msgDetail').style.display='none'">✕</button></div>
+        <div id="msgDetailBody" style="font-size:.9rem;line-height:1.8;color:var(--text)"></div>
+        <div style="margin-top:1rem;border-top:1px solid #e5e7eb;padding-top:1rem">
+          <div class="field-sm" style="margin-bottom:.7rem"><label>ردّ على الرسالة</label>
+            <textarea id="replyText" rows="3" placeholder="اكتب ردك هنا..."></textarea>
+          </div>
+          <button class="btn green sm" onclick="sendReply()">📨 إرسال الرد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS (admin only) -->
+  <div class="section" id="sec-users">
+    <div class="page-title">👥 إدارة المستخدمين</div>
+    <div class="page-sub">المشايخ وأولياء الأمور المسجلون</div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+      <button class="btn gold" onclick="openModal('inviteUser')">＋ دعوة مستخدم</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody id="usersTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ALARM RINGING BANNER -->
+<div class="alarm-ringing" id="alarmBanner" onclick="dismissAlarm()">
+  <span style="font-size:1.6rem">🔔</span>
+  <div>
+    <div style="font-weight:700;font-size:1rem" id="alarmBannerTitle">منبّه!</div>
+    <div style="font-size:.82rem;opacity:.85" id="alarmBannerSub">انقر لإيقاف</div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- ADD SESSION -->
+<div class="overlay" id="modal-addSession">
+<div class="modal">
+  <h2>📅 إضافة حصة جديدة</h2>
+  <div class="form-row"><div class="field-sm"><label>اسم الحصة</label><input id="sName" placeholder="مثال: حلقة الفجر"></div></div>
+  <div class="form-row cols-2">
+    <div class="field-sm"><label>وقت البداية</label><input type="time" id="sStart"></div>
+    <div class="field-sm"><label>وقت النهاية</label><input type="time" id="sEnd"></div>
+  </div>
+  <div class="form-row"><div class="field-sm"><label>الأيام</label>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px" id="daysPicker">
+      <label style="display:flex;align-items:center;gap:4px;font-size:.85rem;cursor:pointer"><input type="checkbox" value="sat"> السبت</label>
+      <label style="display:flex;align-items:center;gap:4px;font-size:.85rem;cursor:pointer"><input type="checkbox" value="sun"> الأحد</label>
+      <label style="display:flex;align-items:center;gap:4px;font-size:.85rem;cursor:pointer"><input type="checkbox" value="mon"> الاثنين</label>
+      <label style="display:flex;align-items:center;gap:4px;font-size:.85rem;cursor:pointer"><input type="checkbox" value="tue"> الثلاثاء</label>
+      <label style="display:flex;align-items:center;gap:4px;font-size:.85rem;cursor:pointer"><input type="checkbox" value="wed"> الأربعاء</label>
+      <label style="display:flex;align-items:center;gap:4px;font-size:.85rem;cursor:pointer"><input type="checkbox" value="thu"> الخميس</label>
+      <label style="display:flex;align-items:center;gap:4px;font-size:.85rem;cursor:pointer"><input type="checkbox" value="fri"> الجمعة</label>
+    </div>
+  </div></div>
+  <div class="form-row cols-2">
+    <div class="field-sm"><label>الشيخ / المعلم</label><select id="sSheikhId"><option value="">— اختر —</option></select></div>
+    <div class="field-sm"><label>القاعة / المكان</label><input id="sRoom" placeholder="مثال: القاعة الرئيسية"></div>
+  </div>
+  <div class="form-row"><div class="field-sm"><label>الحالة</label>
+    <select id="sStatus"><option value="active">نشط</option><option value="paused">موقوف مؤقتاً</option><option value="cancelled">ملغى</option></select>
+  </div></div>
+  <div class="modal-actions">
+    <button class="btn ghost" onclick="closeModal('addSession')">إلغاء</button>
+    <button class="btn green" onclick="saveSession()">💾 حفظ</button>
+  </div>
+</div></div>
+
+<!-- ADD STUDENT -->
+<div class="overlay" id="modal-addStudent">
+<div class="modal">
+  <h2>🎓 إضافة طالب</h2>
+  <div class="form-row cols-2">
+    <div class="field-sm"><label>اسم الطالب</label><input id="stName" placeholder="الاسم كاملاً"></div>
+    <div class="field-sm"><label>تاريخ الميلاد</label><input type="date" id="stBirth"></div>
+  </div>
+  <div class="form-row cols-2">
+    <div class="field-sm"><label>الحلقة</label><select id="stSession"><option value="">— اختر —</option></select></div>
+    <div class="field-sm"><label>الجزء الحالي</label>
+      <select id="stJuz"></select>
+    </div>
+  </div>
+  <div class="form-row cols-2">
+    <div class="field-sm"><label>اسم ولي الأمر</label><input id="stParent" placeholder="الاسم"></div>
+    <div class="field-sm"><label>هاتف ولي الأمر</label><input id="stPhone" placeholder="01xxxxxxxxx" dir="ltr"></div>
+  </div>
+  <div class="form-row"><div class="field-sm"><label>ملاحظات</label><textarea id="stNotes" rows="2" placeholder="أي ملاحظات إضافية..."></textarea></div></div>
+  <div class="modal-actions">
+    <button class="btn ghost" onclick="closeModal('addStudent')">إلغاء</button>
+    <button class="btn green" onclick="saveStudent()">💾 حفظ</button>
+  </div>
+</div></div>
+
+<!-- STUDENT DETAILS -->
+<div class="overlay" id="modal-studentDetail">
+<div class="modal">
+  <h2>📊 <span id="detailName"></span></h2>
+  <div id="detailBody"></div>
+  <div class="modal-actions">
+    <button class="btn ghost" onclick="closeModal('studentDetail')">إغلاق</button>
+    <button class="btn green" id="detailEditBtn">✏️ تعديل</button>
+  </div>
+</div></div>
+
+<!-- NEW MESSAGE -->
+<div class="overlay" id="modal-newMsg">
+<div class="modal">
+  <h2>✍️ رسالة جديدة</h2>
+  <div class="form-row"><div class="field-sm"><label>إرسال إلى</label><select id="msgTo"><option value="">— اختر —</option></select></div></div>
+  <div class="form-row"><div class="field-sm"><label>الموضوع</label><input id="msgSubject" placeholder="موضوع الرسالة"></div></div>
+  <div class="form-row"><div class="field-sm"><label>الرسالة</label><textarea id="msgBody" rows="4" placeholder="اكتب رسالتك..."></textarea></div></div>
+  <div class="modal-actions">
+    <button class="btn ghost" onclick="closeModal('newMsg')">إلغاء</button>
+    <button class="btn green" onclick="sendMessage()">📨 إرسال</button>
+  </div>
+</div></div>
+
+<!-- INVITE USER -->
+<div class="overlay" id="modal-inviteUser">
+<div class="modal">
+  <h2>👤 إضافة مستخدم</h2>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">سيتم إنشاء حساب للمستخدم ويمكنه تسجيل الدخول بعدها</p>
+  <div class="form-row"><div class="field-sm"><label>الاسم الكامل</label><input id="invName" placeholder="الاسم الرباعي"></div></div>
+  <div class="form-row cols-2">
+    <div class="field-sm"><label>البريد الإلكتروني</label><input id="invEmail" type="email" dir="ltr" placeholder="email@example.com"></div>
+    <div class="field-sm"><label>كلمة المرور</label><input id="invPass" type="text" dir="ltr" placeholder="كلمة مرور مؤقتة"></div>
+  </div>
+  <div class="form-row"><div class="field-sm"><label>الدور</label>
+    <select id="invRole">
+      <option value="sheikh">شيخ / معلم</option>
+      <option value="parent">ولي أمر</option>
+      <option value="admin">مدير</option>
+    </select>
+  </div></div>
+  <div class="modal-actions">
+    <button class="btn ghost" onclick="closeModal('inviteUser')">إلغاء</button>
+    <button class="btn gold" onclick="inviteUser()">➕ إنشاء الحساب</button>
+  </div>
+</div></div>
+
+<script>
+// ════════════════════════════════════
+//  SUPABASE INIT
+// ════════════════════════════════════
+const SUPA_URL = 'https://lxzyhnxtqvvprvjtjhrt.supabase.co';
+const SUPA_KEY = 'sb_publishable_7owyecwRWV-V3Mq2IHcysw_0vHx7uPe';
+const { createClient } = supabase;
+const db = createClient(SUPA_URL, SUPA_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let allSessions = [];
+let allStudents = [];
+let allUsers = [];
+let allAlarms = [];
+let alarmAudio = null;
+let alarmCheckInterval = null;
+let activeAlarmId = null;
+let currentMsgId = null;
+
+// ════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════
+async function boot() {
+  await setupDB();
+  const { data: { session } } = await db.auth.getSession();
+  if (session) {
+    currentUser = session.user;
+    await loadProfile();
+    showApp();
+  } else {
+    showAuth();
+  }
+  hide('loading');
+}
+
+async function setupDB() {
+  // Tables created via SQL editor — we just check here
+}
+
+// ════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════
+function showAuth() {
+  document.getElementById('authPage').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+function showApp() {
+  document.getElementById('authPage').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('app').style.flexDirection = 'column';
+  buildNav();
+  loadAll();
+  startClock();
+  startAlarmCheck();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  document.querySelectorAll('.auth-tab')[tab === 'login' ? 0 : 1].classList.add('active');
+  hideAuthError();
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) return showAuthError('أدخل البريد وكلمة المرور');
+  setBtnLoading('loginBtn', true);
+  const { data, error } = await db.auth.signInWithPassword({ email, password: pass });
+  setBtnLoading('loginBtn', false);
+  if (error) return showAuthError('بيانات خاطئة — تحقق من البريد أو كلمة المرور');
+  currentUser = data.user;
+  await loadProfile();
+  showApp();
+}
+
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const role = document.getElementById('regRole').value;
+  if (!name || !email || !pass) return showAuthError('أكمل جميع البيانات');
+  if (pass.length < 6) return showAuthError('كلمة المرور ٦ أحرف على الأقل');
+  setBtnLoading('regBtn', true);
+  const { data, error } = await db.auth.signUp({ email, password: pass, options: { data: { name, role } } });
+  if (error) { setBtnLoading('regBtn', false); return showAuthError(error.message); }
+  // save profile
+  await db.from('profiles').upsert({ id: data.user.id, name, role, email });
+  setBtnLoading('regBtn', false);
+  toast('تم إنشاء الحساب! سجّل دخولك الآن', 'success');
+  switchTab('login');
+}
+
+async function doLogout() {
+  await db.auth.signOut();
+  currentUser = null; currentProfile = null;
+  showAuth();
+}
+
+async function loadProfile() {
+  const { data } = await db.from('profiles').select('*').eq('id', currentUser.id).single();
+  currentProfile = data || { name: currentUser.email, role: 'admin' };
+  document.getElementById('roleBadge').textContent = roleLabel(currentProfile.role);
+}
+
+function roleLabel(r) {
+  return r === 'admin' ? 'مدير' : r === 'sheikh' ? 'شيخ' : 'ولي أمر';
+}
+
+// ════════════════════════════════════
+//  NAV
+// ════════════════════════════════════
+const NAV_ITEMS = [
+  { id: 'home', label: '🏠 الرئيسية', roles: ['admin','sheikh','parent'] },
+  { id: 'sessions', label: '📅 الجدول', roles: ['admin','sheikh','parent'] },
+  { id: 'students', label: '🎓 الطلاب', roles: ['admin','sheikh'] },
+  { id: 'alarms', label: '⏰ منبهاتي', roles: ['admin','sheikh','parent'] },
+  { id: 'messages', label: '💬 التواصل', roles: ['admin','sheikh','parent'] },
+  { id: 'users', label: '👥 المستخدمون', roles: ['admin'] },
+];
+
+function buildNav() {
+  const role = currentProfile?.role || 'admin';
+  const ul = document.getElementById('navLinks');
+  ul.innerHTML = '';
+  NAV_ITEMS.filter(n => n.roles.includes(role)).forEach(n => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button onclick="goTo('${n.id}')">${n.label}</button>`;
+    ul.appendChild(li);
+  });
+}
+
+function goTo(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id)?.classList.add('active');
+  document.querySelectorAll('#navLinks button').forEach(b => {
+    b.classList.toggle('active', b.textContent.includes(id === 'home' ? 'الرئيسية' : id));
+  });
+  if (id === 'sessions') loadSessionsTable();
+  if (id === 'students') loadStudentsTable();
+  if (id === 'alarms') renderAlarms();
+  if (id === 'messages') loadMessages();
+  if (id === 'users') loadUsers();
+}
+
+// ════════════════════════════════════
+//  LOAD ALL
+// ════════════════════════════════════
+async function loadAll() {
+  await Promise.all([loadSessions(), loadStudents(), loadUsersData(), loadAlarms()]);
+  renderHome();
+  goTo('home');
+}
+
+// ════════════════════════════════════
+//  SESSIONS
+// ════════════════════════════════════
+async function loadSessions() {
+  const { data } = await db.from('sessions').select('*, profiles(name)').order('start_time');
+  allSessions = data || [];
+}
+
+async function loadSessionsTable() {
+  await loadSessions();
+  const tb = document.getElementById('sessionsTbody');
+  const role = currentProfile?.role;
+  document.getElementById('btnAddSession').style.display = (role === 'admin' || role === 'sheikh') ? '' : 'none';
+  if (!allSessions.length) { tb.innerHTML = '<tr class="empty-row"><td colspan="7">لا توجد حصص مضافة بعد</td></tr>'; return; }
+  tb.innerHTML = allSessions.map(s => {
+    const days = (s.days || []).map(d => ({sat:'س',sun:'أ',mon:'ث',tue:'ر',wed:'خ',thu:'ج',fri:'ج2'}[d] || d)).join(' ');
+    const statusMap = { active: ['green','نشط'], paused: ['gold','متوقف'], cancelled: ['red','ملغى'] };
+    const [sc, sl] = statusMap[s.status] || ['gray', s.status];
+    const canEdit = role === 'admin' || (role === 'sheikh' && s.sheikh_id === currentUser.id);
+    return `<tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${days}</td>
+      <td>${s.start_time?.slice(0,5) || ''} — ${s.end_time?.slice(0,5) || ''}</td>
+      <td>${s.profiles?.name || '—'}</td>
+      <td>${s.room || '—'}</td>
+      <td><span class="badge ${sc}">${sl}</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        ${canEdit ? `<button class="btn ghost sm" onclick="setAlarmFromSession(${JSON.stringify(s).replace(/"/g,"'")})">🔔 منبّه</button>` : ''}
+        ${role === 'admin' ? `<button class="btn red sm" onclick="deleteSession('${s.id}')">حذف</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function saveSession() {
+  const days = [...document.querySelectorAll('#daysPicker input:checked')].map(c => c.value);
+  const obj = {
+    name: document.getElementById('sName').value.trim(),
+    start_time: document.getElementById('sStart').value,
+    end_time: document.getElementById('sEnd').value,
+    days,
+    sheikh_id: document.getElementById('sSheikhId').value || null,
+    room: document.getElementById('sRoom').value.trim(),
+    status: document.getElementById('sStatus').value,
+  };
+  if (!obj.name || !obj.start_time) return toast('اكتب اسم الحصة والوقت', 'error');
+  const { error } = await db.from('sessions').insert(obj);
+  if (error) return toast('حدث خطأ: ' + error.message, 'error');
+  toast('تم إضافة الحصة ✅', 'success');
+  closeModal('addSession');
+  await loadSessionsTable();
+}
+
+async function deleteSession(id) {
+  if (!confirm('هل تريد حذف هذه الحصة؟')) return;
+  await db.from('sessions').delete().eq('id', id);
+  toast('تم الحذف', 'success');
+  loadSessionsTable();
+}
+
+// ════════════════════════════════════
+//  STUDENTS
+// ════════════════════════════════════
+async function loadStudents() {
+  const { data } = await db.from('students').select('*, sessions(name)').order('name');
+  allStudents = data || [];
+}
+
+async function loadStudentsTable() {
+  await loadStudents();
+  renderStudentsTable(allStudents);
+}
+
+function renderStudentsTable(list) {
+  const role = currentProfile?.role;
+  document.getElementById('btnAddStudent').style.display = (role === 'admin' || role === 'sheikh') ? '' : 'none';
+  const tb = document.getElementById('studentsTbody');
+  if (!list.length) { tb.innerHTML = '<tr class="empty-row"><td colspan="7">لا توجد بيانات</td></tr>'; return; }
+  tb.innerHTML = list.map(s => `<tr>
+    <td><div style="display:flex;align-items:center;gap:8px">
+      <div class="avatar">${(s.name||'؟').slice(0,2)}</div>
+      <strong>${s.name}</strong>
+    </div></td>
+    <td>${s.sessions?.name || '—'}</td>
+    <td>الجزء ${s.current_juz || 1}</td>
+    <td>${s.parent_name || '—'}</td>
+    <td dir="ltr">${s.parent_phone || '—'}</td>
+    <td><span class="badge ${s.status === 'active' ? 'green' : 'gold'}">${s.status === 'active' ? 'منتظم' : 'غير منتظم'}</span></td>
+    <td style="display:flex;gap:6px">
+      <button class="btn ghost sm" onclick="showStudentDetail('${s.id}')">تفاصيل</button>
+      ${role === 'admin' ? `<button class="btn red sm" onclick="deleteStudent('${s.id}')">حذف</button>` : ''}
+    </td>
+  </tr>`).join('');
+}
+
+function filterStudents() {
+  const q = document.getElementById('studentSearch').value.toLowerCase();
+  renderStudentsTable(allStudents.filter(s => (s.name||'').toLowerCase().includes(q) || (s.parent_name||'').toLowerCase().includes(q)));
+}
+
+async function saveStudent() {
+  const obj = {
+    name: document.getElementById('stName').value.trim(),
+    birth_date: document.getElementById('stBirth').value || null,
+    session_id: document.getElementById('stSession').value || null,
+    current_juz: parseInt(document.getElementById('stJuz').value) || 1,
+    parent_name: document.getElementById('stParent').value.trim(),
+    parent_phone: document.getElementById('stPhone').value.trim(),
+    notes: document.getElementById('stNotes').value.trim(),
+    status: 'active',
+  };
+  if (!obj.name) return toast('أدخل اسم الطالب', 'error');
+  const { error } = await db.from('students').insert(obj);
+  if (error) return toast('خطأ: ' + error.message, 'error');
+  toast('تم إضافة الطالب ✅', 'success');
+  closeModal('addStudent');
+  loadStudentsTable();
+}
+
+async function deleteStudent(id) {
+  if (!confirm('حذف الطالب؟')) return;
+  await db.from('students').delete().eq('id', id);
+  toast('تم الحذف');
+  loadStudentsTable();
+}
+
+async function showStudentDetail(id) {
+  const s = allStudents.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('detailName').textContent = s.name;
+  const pct = Math.round(((s.current_juz - 1) / 30) * 100);
+  document.getElementById('detailBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1rem">
+      <div><span style="font-size:.78rem;color:var(--muted)">الحلقة</span><div style="font-weight:700">${s.sessions?.name || '—'}</div></div>
+      <div><span style="font-size:.78rem;color:var(--muted)">تاريخ الميلاد</span><div style="font-weight:700">${s.birth_date || '—'}</div></div>
+      <div><span style="font-size:.78rem;color:var(--muted)">ولي الأمر</span><div style="font-weight:700">${s.parent_name || '—'}</div></div>
+      <div><span style="font-size:.78rem;color:var(--muted)">الهاتف</span><div style="font-weight:700" dir="ltr">${s.parent_phone || '—'}</div></div>
+    </div>
+    <div style="background:var(--cream);border-radius:10px;padding:1rem;margin-bottom:.8rem">
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px"><span>تقدم الحفظ</span><span>الجزء ${s.current_juz} / ٣٠</span></div>
+      <div style="height:10px;background:rgba(26,92,58,.1);border-radius:5px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--g2),var(--g3));border-radius:5px"></div>
+      </div>
+    </div>
+    ${s.notes ? `<div style="font-size:.85rem;color:var(--muted);line-height:1.7"><strong>ملاحظات:</strong> ${s.notes}</div>` : ''}
+    <div style="margin-top:1rem">
+      <label style="font-size:.82rem;font-weight:700;color:var(--g1);display:block;margin-bottom:4px">تحديث الجزء الحالي</label>
+      <div style="display:flex;gap:.7rem">
+        <select id="updateJuz" style="flex:1;padding:8px 12px;border:1.5px solid #e5e7eb;border-radius:9px;font-family:'Cairo',sans-serif;direction:rtl;outline:none">
+          ${Array.from({length:30},(_,i)=>`<option value="${i+1}" ${s.current_juz===i+1?'selected':''}>الجزء ${i+1}</option>`).join('')}
+        </select>
+        <button class="btn green" onclick="updateJuz('${s.id}')">حفظ</button>
+      </div>
+    </div>`;
+  openModal('studentDetail');
+}
+
+async function updateJuz(id) {
+  const juz = parseInt(document.getElementById('updateJuz').value);
+  await db.from('students').update({ current_juz: juz }).eq('id', id);
+  toast('تم تحديث الجزء ✅', 'success');
+  closeModal('studentDetail');
+  loadStudentsTable();
+}
+
+// ════════════════════════════════════
+//  ALARMS (Real with Audio)
+// ════════════════════════════════════
+async function loadAlarms() {
+  const { data } = await db.from('alarms').select('*').eq('user_id', currentUser.id).order('alarm_time');
+  allAlarms = data || [];
+}
+
+function renderAlarms() {
+  const el = document.getElementById('alarmsList');
+  if (!allAlarms.length) { el.innerHTML = '<p style="color:var(--muted);font-size:.85rem">لا توجد منبهات بعد</p>'; return; }
+  el.innerHTML = allAlarms.map(a => `
+    <div class="alarm-item" id="alarm-${a.id}">
+      <button class="toggle ${a.enabled ? 'on' : ''}" onclick="toggleAlarm('${a.id}',${!a.enabled})"></button>
+      <div class="alarm-body">
+        <h4>${a.type || '🔔'} ${a.name}</h4>
+        <span>${a.repeat_type === 'daily' ? 'يومياً' : a.repeat_type === 'study' ? 'أيام الدراسة' : a.repeat_type === 'weekly' ? 'أسبوعياً' : 'مرة واحدة'}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <span class="alarm-time-display">${a.alarm_time?.slice(0,5)}</span>
+        <button class="btn red sm" onclick="deleteAlarm('${a.id}')">حذف</button>
+      </div>
+    </div>`).join('');
+  renderTodayAlarms();
+}
+
+async function saveAlarm() {
+  const name = document.getElementById('alarmName').value.trim();
+  const time = document.getElementById('alarmTime').value;
+  const before = parseInt(document.getElementById('alarmBefore').value) || 0;
+  if (!name || !time) return toast('اكتب اسم ووقت المنبّه', 'error');
+  // calculate actual alarm time
+  const [hh, mm] = time.split(':').map(Number);
+  const totalMin = hh * 60 + mm - before;
+  const ah = String(Math.floor(((totalMin % 1440) + 1440) % 1440 / 60)).padStart(2,'0');
+  const am = String(((totalMin % 1440) + 1440) % 1440 % 60).padStart(2,'0');
+  const obj = {
+    user_id: currentUser.id,
+    name,
+    alarm_time: `${ah}:${am}:00`,
+    type: document.getElementById('alarmType').value,
+    repeat_type: document.getElementById('alarmRepeat').value,
+    enabled: true,
+  };
+  const { error } = await db.from('alarms').insert(obj);
+  if (error) return toast('خطأ: ' + error.message, 'error');
+  toast('تم حفظ المنبّه ✅', 'success');
+  document.getElementById('alarmName').value = '';
+  document.getElementById('alarmTime').value = '';
+  await loadAlarms();
+  renderAlarms();
+}
+
+async function toggleAlarm(id, val) {
+  await db.from('alarms').update({ enabled: val }).eq('id', id);
+  await loadAlarms();
+  renderAlarms();
+}
+
+async function deleteAlarm(id) {
+  await db.from('alarms').delete().eq('id', id);
+  await loadAlarms();
+  renderAlarms();
+  toast('تم حذف المنبّه');
+}
+
+function startAlarmCheck() {
+  clearInterval(alarmCheckInterval);
+  alarmCheckInterval = setInterval(checkAlarms, 10000);
+  checkAlarms();
+}
+
+async function checkAlarms() {
+  if (!currentUser) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const currentTime = `${hh}:${mm}`;
+  for (const a of allAlarms) {
+    if (!a.enabled) continue;
+    const alarmHHMM = (a.alarm_time || '').slice(0,5);
+    if (alarmHHMM === currentTime && a.id !== activeAlarmId) {
+      fireAlarm(a);
+      return;
+    }
+  }
+}
+
+function fireAlarm(a) {
+  activeAlarmId = a.id;
+  // Real audio using Web Audio API
+  playAlarmSound();
+  const banner = document.getElementById('alarmBanner');
+  document.getElementById('alarmBannerTitle').textContent = `⏰ ${a.name}`;
+  document.getElementById('alarmBannerSub').textContent = `${a.alarm_time?.slice(0,5)} — انقر لإيقاف التنبيه`;
+  banner.style.display = 'flex';
+  toast(`⏰ ${a.name}`, 'success');
+}
+
+function dismissAlarm() {
+  stopAlarmSound();
+  document.getElementById('alarmBanner').style.display = 'none';
+  setTimeout(() => { activeAlarmId = null; }, 60000);
+}
+
+let audioCtx = null;
+let alarmNodes = [];
+
+function playAlarmSound() {
+  stopAlarmSound();
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function beep(freq, start, dur) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0, audioCtx.currentTime + start);
+    gain.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + start + 0.05);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + start + dur);
+    osc.start(audioCtx.currentTime + start);
+    osc.stop(audioCtx.currentTime + start + dur + 0.05);
+    alarmNodes.push(osc);
+  }
+  // Repeating pattern
+  for (let i = 0; i < 8; i++) {
+    beep(880, i * 0.6, 0.2);
+    beep(660, i * 0.6 + 0.25, 0.2);
+  }
+  // Repeat after 5s
+  alarmRepeatTimer = setTimeout(playAlarmSound, 5000);
+}
+
+let alarmRepeatTimer = null;
+function stopAlarmSound() {
+  clearTimeout(alarmRepeatTimer);
+  alarmNodes.forEach(n => { try { n.stop(); } catch(e){} });
+  alarmNodes = [];
+  if (audioCtx) { try { audioCtx.close(); } catch(e){} audioCtx = null; }
+}
+
+function setAlarmFromSession(s) {
+  goTo('alarms');
+  setTimeout(() => {
+    document.getElementById('alarmName').value = s.name;
+    document.getElementById('alarmTime').value = s.start_time?.slice(0,5) || '';
+    toast('اضبط المنبّه واضغط حفظ 👆');
+  }, 300);
+}
+
+function renderTodayAlarms() {
+  const el = document.getElementById('todayAlarms');
+  const active = allAlarms.filter(a => a.enabled);
+  if (!active.length) { el.innerHTML = '<p style="color:var(--muted);font-size:.85rem">لا توجد منبهات مفعّلة</p>'; return; }
+  el.innerHTML = active.map(a => `<div class="alarm-item" style="margin-bottom:8px">
+    <span style="font-size:1.1rem">🔔</span>
+    <div class="alarm-body"><h4>${a.name}</h4><span>${a.alarm_time?.slice(0,5)}</span></div>
+  </div>`).join('');
+}
+
+// ════════════════════════════════════
+//  MESSAGES
+// ════════════════════════════════════
+async function loadMessages() {
+  const { data } = await db.from('messages')
+    .select('*, sender:profiles!sender_id(name), receiver:profiles!receiver_id(name)')
+    .or(`sender_id.eq.${currentUser.id},receiver_id.eq.${currentUser.id}`)
+    .order('created_at', { ascending: false });
+  const list = data || [];
+  const el = document.getElementById('msgList');
+  if (!list.length) { el.innerHTML = '<p style="color:var(--muted);font-size:.85rem;padding:1rem">لا توجد رسائل</p>'; return; }
+  el.innerHTML = list.map(m => {
+    const isRead = m.is_read || m.sender_id === currentUser.id;
+    return `<div style="padding:12px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer;${!isRead ? 'border-right:3px solid var(--g2);' : ''}display:flex;gap:10px;align-items:flex-start" onclick="showMsg('${m.id}')">
+      <div class="avatar">${(m.sender?.name||'؟').slice(0,2)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+          <strong style="font-size:.88rem">${m.sender?.name || '—'}</strong>
+          <span style="font-size:.75rem;color:var(--muted)">${new Date(m.created_at).toLocaleDateString('ar-EG')}</span>
+        </div>
+        <div style="font-size:.82rem;font-weight:700;color:var(--g1);margin-bottom:2px">${m.subject || 'بدون موضوع'}</div>
+        <div style="font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.body}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function showMsg(id) {
+  const { data } = await db.from('messages')
+    .select('*, sender:profiles!sender_id(name), receiver:profiles!receiver_id(name)')
+    .eq('id', id).single();
+  if (!data) return;
+  currentMsgId = id;
+  await db.from('messages').update({ is_read: true }).eq('id', id);
+  document.getElementById('msgDetailTitle').textContent = data.subject || 'الرسالة';
+  document.getElementById('msgDetailBody').innerHTML = `
+    <div style="display:flex;gap:10px;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid #e5e7eb">
+      <div class="avatar lg">${(data.sender?.name||'؟').slice(0,2)}</div>
+      <div>
+        <div style="font-weight:700">${data.sender?.name}</div>
+        <div style="font-size:.8rem;color:var(--muted)">إلى: ${data.receiver?.name || '—'} · ${new Date(data.created_at).toLocaleString('ar-EG')}</div>
+      </div>
+    </div>
+    <p style="line-height:1.9">${data.body}</p>`;
+  document.getElementById('msgDetail').style.display = 'block';
+  loadMessages();
+}
+
+async function sendMessage() {
+  const toId = document.getElementById('msgTo').value;
+  const subj = document.getElementById('msgSubject').value.trim();
+  const body = document.getElementById('msgBody').value.trim();
+  if (!toId || !body) return toast('اختر المستلم واكتب الرسالة', 'error');
+  const { error } = await db.from('messages').insert({ sender_id: currentUser.id, receiver_id: toId, subject: subj, body });
+  if (error) return toast('خطأ: ' + error.message, 'error');
+  toast('تم إرسال الرسالة ✅', 'success');
+  closeModal('newMsg');
+  loadMessages();
+}
+
+async function sendReply() {
+  const body = document.getElementById('replyText').value.trim();
+  if (!body || !currentMsgId) return;
+  const { data: orig } = await db.from('messages').select('sender_id,subject').eq('id', currentMsgId).single();
+  if (!orig) return;
+  await db.from('messages').insert({ sender_id: currentUser.id, receiver_id: orig.sender_id, subject: 'رد: ' + (orig.subject || ''), body });
+  document.getElementById('replyText').value = '';
+  toast('تم إرسال الرد ✅', 'success');
+  loadMessages();
+}
+
+// ════════════════════════════════════
+//  USERS (admin)
+// ════════════════════════════════════
+async function loadUsersData() {
+  const { data } = await db.from('profiles').select('*').order('name');
+  allUsers = data || [];
+}
+
+async function loadUsers() {
+  await loadUsersData();
+  const tb = document.getElementById('usersTbody');
+  if (!allUsers.length) { tb.innerHTML = '<tr class="empty-row"><td colspan="5">لا يوجد مستخدمون</td></tr>'; return; }
+  tb.innerHTML = allUsers.map(u => `<tr>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">${(u.name||'؟').slice(0,2)}</div><strong>${u.name||'—'}</strong></div></td>
+    <td dir="ltr">${u.email||'—'}</td>
+    <td><span class="badge ${u.role==='admin'?'blue':u.role==='sheikh'?'green':'gold'}">${roleLabel(u.role)}</span></td>
+    <td><span class="badge green">نشط</span></td>
+    <td><button class="btn ghost sm" onclick="msgUser('${u.id}','${u.name}')">📨 راسل</button></td>
+  </tr>`).join('');
+}
+
+function msgUser(id, name) {
+  // populate and open new message modal
+  goTo('messages');
+  setTimeout(async () => {
+    await populateMsgTo();
+    document.getElementById('msgTo').value = id;
+    openModal('newMsg');
+  }, 200);
+}
+
+async function populateMsgTo() {
+  const sel = document.getElementById('msgTo');
+  sel.innerHTML = '<option value="">— اختر —</option>';
+  allUsers.filter(u => u.id !== currentUser.id).forEach(u => {
+    sel.innerHTML += `<option value="${u.id}">${u.name} (${roleLabel(u.role)})</option>`;
+  });
+}
+
+async function inviteUser() {
+  const name = document.getElementById('invName').value.trim();
+  const email = document.getElementById('invEmail').value.trim();
+  const pass = document.getElementById('invPass').value.trim();
+  const role = document.getElementById('invRole').value;
+  if (!name || !email || !pass) return toast('أكمل جميع البيانات', 'error');
+  // Use admin signUp
+  const { data, error } = await db.auth.signUp({ email, password: pass, options: { data: { name, role } } });
+  if (error) return toast('خطأ: ' + error.message, 'error');
+  if (data?.user) await db.from('profiles').upsert({ id: data.user.id, name, role, email });
+  toast(`تم إنشاء حساب ${name} ✅`, 'success');
+  closeModal('inviteUser');
+  loadUsers();
+}
+
+// ════════════════════════════════════
+//  HOME
+// ════════════════════════════════════
+async function renderHome() {
+  const role = currentProfile?.role;
+  const statsEl = document.getElementById('statsGrid');
+  if (role === 'admin') {
+    statsEl.innerHTML = `
+      <div class="stat-card"><div class="stat-icon">🎓</div><div><div class="stat-num">${allStudents.length}</div><div class="stat-label">إجمالي الطلاب</div></div></div>
+      <div class="stat-card"><div class="stat-icon">📅</div><div><div class="stat-num">${allSessions.length}</div><div class="stat-label">الحصص المضافة</div></div></div>
+      <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-num">${allUsers.length}</div><div class="stat-label">المستخدمون</div></div></div>`;
+  } else {
+    statsEl.innerHTML = `
+      <div class="stat-card"><div class="stat-icon">📅</div><div><div class="stat-num">${allSessions.length}</div><div class="stat-label">الحصص</div></div></div>
+      <div class="stat-card"><div class="stat-icon">⏰</div><div><div class="stat-num">${allAlarms.filter(a=>a.enabled).length}</div><div class="stat-label">منبهات نشطة</div></div></div>`;
+  }
+  renderTodayAlarms();
+
+  // Next class
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const upcoming = allSessions.filter(s => {
+    const [hh, mm] = (s.start_time || '00:00').split(':').map(Number);
+    return hh * 60 + mm > nowMin;
+  }).sort((a, b) => a.start_time > b.start_time ? 1 : -1);
+  if (upcoming.length) {
+    document.getElementById('nextClassName').textContent = `${upcoming[0].name} — ${upcoming[0].start_time?.slice(0,5)}`;
+  }
+
+  // Latest notifications (messages)
+  const { data: msgs } = await db.from('messages')
+    .select('*, sender:profiles!sender_id(name)')
+    .eq('receiver_id', currentUser.id)
+    .order('created_at', { ascending: false }).limit(4);
+  const notifEl = document.getElementById('latestNotifs');
+  if (msgs?.length) {
+    notifEl.innerHTML = msgs.map(m => `<div style="padding:10px 0;border-bottom:1px solid #f0f0f0;display:flex;gap:10px;cursor:pointer" onclick="goTo('messages')">
+      <div class="avatar">${(m.sender?.name||'؟').slice(0,2)}</div>
+      <div><div style="font-size:.85rem;font-weight:700">${m.sender?.name}</div>
+      <div style="font-size:.8rem;color:var(--muted)">${m.subject || m.body?.slice(0,40)}</div></div>
+    </div>`).join('');
+  }
+}
+
+// ════════════════════════════════════
+//  POPULATE SELECT HELPERS
+// ════════════════════════════════════
+async function populateSheikhs() {
+  const sel = document.getElementById('sSheikhId');
+  const sheikhs = allUsers.filter(u => u.role === 'sheikh' || u.role === 'admin');
+  sel.innerHTML = '<option value="">— اختر —</option>' + sheikhs.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+}
+
+function populateJuz(selId, current = 1) {
+  const sel = document.getElementById(selId);
+  sel.innerHTML = Array.from({ length: 30 }, (_, i) => `<option value="${i+1}" ${current === i+1 ? 'selected' : ''}>الجزء ${i+1}</option>`).join('');
+}
+
+function populateSessionsSel() {
+  const sel = document.getElementById('stSession');
+  sel.innerHTML = '<option value="">— اختر —</option>' + allSessions.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+}
+
+// ════════════════════════════════════
+//  MODAL
+// ════════════════════════════════════
+function openModal(id) {
+  if (id === 'addSession') { populateSheikhs(); }
+  if (id === 'addStudent') { populateJuz('stJuz'); populateSessionsSel(); }
+  if (id === 'newMsg') { populateMsgTo(); }
+  document.getElementById('modal-' + id)?.classList.add('open');
+}
+function closeModal(id) { document.getElementById('modal-' + id)?.classList.remove('open'); }
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('overlay')) e.target.classList.remove('open');
+});
+
+// ════════════════════════════════════
+//  CLOCK
+// ════════════════════════════════════
+function startClock() {
+  function tick() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('clockTime').textContent = `${h}:${m}:${s}`;
+    const days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    document.getElementById('clockDate').textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<span style="font-size:1.1rem">${type === 'error' ? '❌' : type === 'success' ? '✅' : '🔔'}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => { el.style.animation = 'slideOut .3s ease forwards'; setTimeout(() => el.remove(), 300); }, 3500);
+}
+
+// ════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+function setBtnLoading(id, val) {
+  const b = document.getElementById(id);
+  if (b) { b.disabled = val; b.textContent = val ? 'جارٍ التحميل...' : (id === 'loginBtn' ? 'دخول' : 'إنشاء الحساب'); }
+}
+function showAuthError(msg) {
+  const el = document.getElementById('authError');
+  el.textContent = msg; el.style.display = 'block';
+}
+function hideAuthError() { document.getElementById('authError').style.display = 'none'; }
+
+// ════════════════════════════════════
+//  START
+// ════════════════════════════════════
+boot();
+</script>
+</body>
+</html>
